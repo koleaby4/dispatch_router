@@ -1,4 +1,5 @@
-use dispatch_router::job::Job;
+use crate::job::Job;
+
 #[test]
 fn initialised_correctly() {
     let socks = "socks";
