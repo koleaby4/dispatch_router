@@ -10,9 +10,5 @@ fn pass() {
 
     assert_eq!(eggs.mark_delivered().is_err(), false, "first delivery should succeed");
 
-    assert!(
-        eggs.mark_delivered()
-            .unwrap_err()
-            .contains("already delivered")
-    );
+    assert_eq!(eggs.mark_delivered().unwrap_err(), DispatchError::AlreadyDelivered);
 }

@@ -38,12 +38,9 @@ impl<T> Job<T> {
     }
 }
 impl<T: Display + Debug> Job<T> {
-    pub fn mark_delivered(&mut self) -> Result<(), String> {
+    pub fn mark_delivered(&mut self) -> Result<(), DispatchError> {
         if self.status == JobStatus::Delivered {
-            Err(format!(
-                "cannot mark_delivered() {:?} -> already delivered",
-                self
-            ))
+            Err(DispatchError::AlreadyDelivered)
         } else {
             self.status = JobStatus::Delivered;
             Ok(())

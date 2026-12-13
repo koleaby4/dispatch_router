@@ -1,4 +1,4 @@
-use crate::job::Job;
+use crate::job::{DispatchError, Job};
 
 #[test]
 fn initialised_correctly() {
@@ -23,5 +23,5 @@ fn  mark_delivered(){
 fn  cannot_mark_delivered_twice(){
     let mut boots = Job::new("boots",  "Amazon".to_string());
     boots.mark_delivered().unwrap();
-    assert!(boots.mark_delivered().err().unwrap().contains("already delivered"));
+    assert_eq!(boots.mark_delivered().err().unwrap(), DispatchError::AlreadyDelivered);
 }
