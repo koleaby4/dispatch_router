@@ -1,4 +1,4 @@
-use std::fmt::{Debug, Display};
+use std::fmt::Debug;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum JobStatus {
@@ -13,7 +13,7 @@ pub enum DispatchError {
     RetriesExhausted,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct Job<T> {
     pub payload: T,
     pub source: String,
@@ -36,8 +36,6 @@ impl<T> Job<T> {
     pub fn attempts(&self) -> u8 {
         self.attempts
     }
-}
-impl<T: Display + Debug> Job<T> {
     pub fn mark_delivered(&mut self) -> Result<(), DispatchError> {
         if self.status == JobStatus::Delivered {
             Err(DispatchError::AlreadyDelivered)
