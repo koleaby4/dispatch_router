@@ -6,8 +6,8 @@ fn initialised_correctly() {
     let amazon = "Amazon".to_string();
     let actual = Job::new(socks, amazon.clone());
 
-    assert_eq!(actual.payload, socks);
-    assert_eq!(actual.source, amazon);
+    assert_eq!(*actual.payload(), socks);
+    assert_eq!(actual.source(), amazon);
     assert_eq!(actual.attempts(), 0);
     assert_eq!(actual.is_delivered(), false);
 }
@@ -20,8 +20,9 @@ fn  mark_delivered(){
 }
 
 #[test]
-fn  cannot_mark_delivered_twice(){
-    let mut boots = Job::new("boots",  "Amazon".to_string());
-    boots.mark_delivered().unwrap();
-    assert_eq!(boots.mark_delivered().err().unwrap(), DispatchError::AlreadyDelivered);
+fn  cannot_mark_delivered_twice() {
+    let mut boots = Job::new("boots", "Amazon".to_string());
+     boots.mark_delivered().unwrap();
+
+    assert_eq!(boots.mark_delivered().unwrap_err(), DispatchError::AlreadyDelivered);
 }
