@@ -1,7 +1,7 @@
 use dispatch_router::job::*;
 #[test]
 fn pass() {
-    let mut eggs = Job::new("eggs", "Tesco".to_string());
+    let mut eggs = Job::new("eggs", "Tesco".to_string(), None);
     assert_eq!(
         eggs.is_delivered(),
         false,
