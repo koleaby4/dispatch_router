@@ -39,5 +39,48 @@ fn record_delivery_attempt_until_exhausted() {
     pen.record_delivery_attempt().unwrap();
     assert_eq!(pen.record_delivery_attempt().unwrap_err(), DispatchError::RetriesExhausted);
     assert_eq!(pen.status(), JobStatus::Failed);
+}
 
+#[test]
+fn can_retry_newly_created() {
+    let pen = Job::new("pen", "Amazon".to_string(), Some(1));
+    assert!(pen.can_retry())
+}
+
+#[test]
+fn cant_retry_delivered() {
+    let mut pen = Job::new("pen", "Amazon".to_string(), Some(1));
+    pen.mark_delivered().unwrap();
+    assert!(!pen.can_retry());
+}
+
+#[test]
+fn cant_retry_when_exhausted() {
+    let mut pen = Job::new("pen", "Amazon".to_string(), Some(1));
+    pen.record_delivery_attempt().unwrap();
+    assert!(!pen.can_retry());
+}
+
+#[test]
+fn can_retry_when_no_limit_set() {
+    let mut pen = Job::new("pen", "Amazon".to_string(), None);
+    pen.record_delivery_attempt().unwrap();
+    assert!(pen.can_retry());
+    pen.record_delivery_attempt().unwrap();
+    assert!(pen.can_retry());
+}
+
+#[test]
+fn fail_undelivered(){
+    let mut pen = Job::new("pen", "Amazon".to_string(), None);
+    pen.fail();
+    assert_eq!(pen.status(), JobStatus::Failed);
+}
+
+#[test]
+fn cannot_fail_delivered(){
+    let mut pen = Job::new("pen", "Amazon".to_string(), None);
+    pen.mark_delivered().unwrap();
+    pen.fail();
+    assert_eq!(pen.status(), JobStatus::Delivered);
 }

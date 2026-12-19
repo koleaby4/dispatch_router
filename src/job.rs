@@ -1,3 +1,5 @@
+use std::fmt::{Display, Error, Formatter};
+
 #[derive(Debug, Copy, PartialEq, Clone)]
 pub enum JobStatus {
     Pending,
@@ -11,6 +13,15 @@ pub enum DispatchError {
     RetriesExhausted,
 }
 
+impl Display for DispatchError {
+    fn fmt(&self, f: &mut Formatter) -> Result<(), Error> {
+        match self {
+            DispatchError::AlreadyDelivered => write!(f, "already delivered"),
+            DispatchError::RetriesExhausted => write!(f, "retries exhausted"),
+        }
+    }
+}
+
 #[derive(PartialEq)]
 pub struct Job<T> {
     payload: T,
@@ -20,6 +31,15 @@ pub struct Job<T> {
     max_attempts: Option<u8>,
 }
 
+impl Display for JobStatus {
+    fn fmt(&self, f: &mut Formatter) -> Result<(), Error> {
+        match self {
+            JobStatus::Failed => write!(f, "failed"),
+            JobStatus::Pending => write!(f, "pending"),
+            JobStatus::Delivered => write!(f, "delivered"),
+        }
+    }
+}
 impl<T> Job<T> {
     pub fn new(payload: T, source: String, max_attempts: Option<u8>) -> Self {
         Job {
@@ -28,6 +48,22 @@ impl<T> Job<T> {
             attempts: 0,
             status: JobStatus::Pending,
             max_attempts,
+        }
+    }
+
+    pub fn fail(&mut self) {
+        if self.status != JobStatus::Delivered {
+            self.status = JobStatus::Failed
+        }
+    }
+    pub fn can_retry(&self) -> bool {
+        if self.status != JobStatus::Pending {
+            return false;
+        }
+
+        match self.max_attempts {
+            None => true,
+            Some(n) => n > self.attempts
         }
     }
     pub fn is_delivered(&self) -> bool {
@@ -55,7 +91,7 @@ impl<T> Job<T> {
     pub fn record_delivery_attempt(&mut self) -> Result<(), DispatchError> {
         match self.max_attempts {
             Some(max_attempts) if self.attempts >= max_attempts => {
-                self.status = JobStatus::Failed;
+                self.fail();
                 Err(DispatchError::RetriesExhausted)
             }
             _ => {
