@@ -5,7 +5,7 @@ pub struct Config {
 }
 
 impl Config {
-    pub fn new(args: &Vec<String>) -> Result<Self, String> {
+    pub fn new(args: &[String]) -> Result<Self, String> {
         if args.len() < 3 || args.len() > 4 {
             return Err(
                 "expected the following arguments: payload, source and max_attempts.".to_string(),
@@ -18,10 +18,10 @@ impl Config {
         let mut max_attempts: Option<u8> = None;
 
         if args.len() == 4 {
-            let max_attempts_ptr = &args[3];
-            match max_attempts_ptr.parse::<u8>() {
+            let raw_max_attempts = &args[3];
+            match raw_max_attempts.parse::<u8>() {
                 Ok(val) => max_attempts = Some(val),
-                Err(err) => return Err(format!("error parsing max_attempts=`{max_attempts_ptr}`").to_string()),
+                Err(err) => return Err(format!("error parsing max_attempts=`{raw_max_attempts}`").to_string()),
             }
         }
 
